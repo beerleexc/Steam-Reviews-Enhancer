@@ -70,4 +70,4 @@ Steam Reviews Enhancer是一个运行在 Steam 评测页面的用户脚本（Use
 </p>
 
 作者：**beerlee**  
-版本：**1.8.3**
+版本：**1.0.1**
