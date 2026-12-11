@@ -1,13 +1,13 @@
 <svg xmlns="http://www.w3.org/2000/svg"
      width="1024"
      height="1024"
-     viewBox="0 0 1254 1254">
+     viewBox="116 97 1020 1020">
 
   <title>Steam Recommendation Icon</title>
 
-  <!-- 外部圆环：圆环以外透明 -->
+  <!-- 圆形背景，圆外透明 -->
   <circle cx="626" cy="607" r="490"
-          fill="none"
+          fill="#FFFFFF"
           stroke="#111827"
           stroke-width="38"/>
 
@@ -84,7 +84,7 @@
     L 472 607
     Z"/>
 
-  <!-- Steam 圆孔 -->
+  <!-- Steam 标志圆孔 -->
   <circle cx="656" cy="525"
           r="28.5"
           fill="#E6E9F0"/>
