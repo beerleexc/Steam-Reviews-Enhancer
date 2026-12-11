@@ -1,1 +1,100 @@
+<svg xmlns="http://www.w3.org/2000/svg"
+     width="512"
+     height="512"
+     viewBox="0 0 512 512">
 
+  <defs>
+    <style>
+      .navy {
+        fill: #111827;
+      }
+      .light {
+        fill: #D9DCE3;
+      }
+    </style>
+  </defs>
+
+  <!-- 白色背景 -->
+  <rect width="512" height="512" fill="#FFFFFF"/>
+
+  <!-- 外部标准圆环 -->
+  <circle cx="256" cy="256" r="211"
+          fill="none"
+          stroke="#11101C"
+          stroke-width="10"/>
+
+  <!-- 聊天气泡主体 -->
+  <path class="navy"
+        d="M160 121
+           H352
+           C372 121 385 135 385 155
+           V337
+           C385 357 372 370 352 370
+           H246
+           L193 415
+           C189 418 184 415 184 410
+           V370
+           H160
+           C140 370 127 357 127 337
+           V155
+           C127 135 140 121 160 121 Z"/>
+
+  <!-- Steam 图标底板 -->
+  <rect x="183" y="174"
+        width="112" height="112"
+        rx="22"
+        class="light"/>
+
+  <!-- Steam 标志 -->
+  <g fill="none"
+     stroke="#111827"
+     stroke-width="7"
+     stroke-linecap="round"
+     stroke-linejoin="round">
+
+    <circle cx="266" cy="218" r="23"/>
+
+    <circle cx="221" cy="263" r="17"/>
+
+    <path d="M245 230 L232 250"/>
+    <path d="M204 258 L183 250"/>
+
+    <circle cx="266" cy="218" r="14"
+            stroke-width="4"/>
+  </g>
+
+  <!-- 点赞手势 -->
+  <g class="navy">
+
+    <!-- 手掌与拇指 -->
+    <path d="M347 326
+             C356 319 361 308 362 296
+             C363 287 369 280 378 280
+             C387 280 391 287 389 298
+             L385 324
+             H407
+             C416 324 420 330 417 337
+             C416 341 413 343 410 344
+             C418 351 414 360 406 363
+             C413 372 406 381 398 382
+             C401 391 395 398 386 398
+             H353
+             C346 398 340 394 337 388
+             V341
+             C337 335 341 330 347 326 Z"/>
+
+    <!-- 手腕 -->
+    <rect x="304" y="359"
+          width="35"
+          height="39"
+          rx="7"/>
+
+  </g>
+
+  <!-- 手腕白色分隔线 -->
+  <path d="M344 359 V398"
+        fill="none"
+        stroke="#FFFFFF"
+        stroke-width="5"/>
+
+</svg>
