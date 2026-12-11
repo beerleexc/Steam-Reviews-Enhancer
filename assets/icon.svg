@@ -7,7 +7,7 @@
 
   <!-- 圆形背景，圆外透明 -->
   <circle cx="626" cy="607" r="490"
-          fill="#FFFFFF"
+          fill="#6C98D4"
           stroke="#111827"
           stroke-width="38"/>
 
