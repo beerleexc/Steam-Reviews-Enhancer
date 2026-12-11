@@ -5,9 +5,7 @@
 
   <title>Steam Recommendation Icon</title>
 
-  <rect width="1254" height="1254" fill="#FFFFFF"/>
-
-  <!-- 外圆环 -->
+  <!-- 外部圆环：圆环以外透明 -->
   <circle cx="626" cy="607" r="490"
           fill="none"
           stroke="#111827"
@@ -65,7 +63,7 @@
         rx="14" ry="14"
         fill="#111827"/>
 
-  <!-- Steam 背景方块 -->
+  <!-- Steam 背景 -->
   <rect x="472" y="425"
         width="275" height="270"
         rx="53" ry="53"
@@ -86,7 +84,7 @@
     L 472 607
     Z"/>
 
-  <!-- Steam 标志圆孔 -->
+  <!-- Steam 圆孔 -->
   <circle cx="656" cy="525"
           r="28.5"
           fill="#E6E9F0"/>
