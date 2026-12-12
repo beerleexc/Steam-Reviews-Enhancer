@@ -14,6 +14,8 @@
 <a href="https://github.com/beerleexc/Steam-Wishlist-Enhancer/blob/main/README.EN.md"><img src="https://img.shields.io/badge/document-English-red.svg"></a>
 <a href="https://github.com/beerleexc/Steam-Wishlist-Enhancer/blob/main/README.md"><img src="https://img.shields.io/badge/Windows-MacOS-navy.svg"></a>
 <a href="https://github.com/beerleexc/Steam-Wishlist-Enhancer/blob/main/README.md"><img src="https://img.shields.io/badge/Android-IOS-deeppink.svg"></a>
+
+**简体中文 | English(./README.EN.md)**
 </div>
 
 
@@ -22,6 +24,9 @@
 Steam Reviews Enhancer是一个运行在 Steam 评测页面的用户脚本（UserScript）。它在 Steam 原生评测输入框下方增加一个即时预览区和编辑工具栏，让用户在撰写 Steam 评测时能够实现所见即所得的效果。
 
 # 📸 效果展示
+
+<div align="center">
+  
 ## 脚本预览
 ![脚本预览](assets/CleanShot-10.33.38.png)
 ## 语法格式
@@ -34,6 +39,7 @@ Steam Reviews Enhancer是一个运行在 Steam 评测页面的用户脚本（Use
 ![超链接添加](assets/CleanShot-18.57.01.png)
 ## 自定义表格
 ![自定义表格](assets/CleanShot-18.48.56.png)
+</div>
 
 # 🐛 问题反馈
 如有 Bug、功能建议，欢迎提交 [**Issues**](https://github.com/beerleexc/Steam-Reviews-Enhancer/issues)
