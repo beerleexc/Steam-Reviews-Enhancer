@@ -21,10 +21,20 @@
 
 Steam Reviews Enhancer是一个运行在 Steam 评测页面的用户脚本（UserScript）。它在 Steam 原生评测输入框下方增加一个即时预览区和编辑工具栏，让用户在撰写 Steam 评测时能够“边写边看效果”，并在源码模式与预览模式之间双向同步。
 
-# 📸 格式示例
-![](assets/CleanShot-18.42.08.png)
-![](assets/CleanShot-18.48.56.png)
-![](assets/CleanShot-18.57.01.png)
+# 📸 效果展示
+## 脚本预览
+![脚本预览](assets/CleanShot-10.33.38.png)
+## 语法格式
+![语法格式](assets/CleanShot-18.42.08.png)
+## 评测导出
+![评测导出](assets/CleanShot-04.30.16.png)
+## 编辑框预览
+![编辑框预览](assets/CleanShot-01.30.04.png)
+## 超链接添加
+![超链接添加](assets/CleanShot-18.57.01.png)
+## 自定义表格
+![自定义表格](assets/CleanShot-18.48.56.png)
+
 # 🐛 问题反馈
 如有 Bug、功能建议，欢迎提交 [**Issues**](https://github.com/beerleexc/Steam-Reviews-Enhancer/issues)
 
