@@ -3,8 +3,8 @@
 // @namespace    https://steamcommunity.com/
 // @author       beerlee
 // @license      MIT
-// @version      1.1.0
-// @description  steam 评测书写增强工具，评测输入框内即时预览：边写边按 Steam 官方样式渲染。 / A live preview editor for Steam review textareas, rendering as you type with Steam's own styles.
+// @version      1.2.0
+// @description  steam 评测书写增强工具，输入框内即时预览：按Steam官方样式渲染，所见即所得。 / A live preview editor for Steam review textareas, rendering as you type with Steam's own styles.
 // @icon         https://raw.githubusercontent.com/beerleexc/Steam-Reviews-Enhancer/refs/heads/main/assets/icon.svg
 // @supportURL   https://github.com/beerleexc/Steam-Reviews-Enhancer/issues/
 // @match        https://store.steampowered.com/app/*
@@ -19,6 +19,7 @@
 (function () {
   'use strict';
 
+  var ALIAS = { s: 'strike', sp: 'spoiler', q: 'quote', ul: 'list', ol: 'olist' };
   var KNOWN = {
     h1: 1, h2: 1, h3: 1, b: 1, i: 1, u: 1, strike: 1, spoiler: 1,
     url: 1, quote: 1, code: 1, noparse: 1, list: 1, olist: 1, '*': 1,
@@ -45,6 +46,246 @@
 
   function esc(s) {
     return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  }
+
+  // ========== BBCode → Markdown 转换器 ==========
+
+  function bbSerialize(n) {
+    if (n.t === 'text') return n.v;
+    var kids = '';
+    for (var i = 0; i < n.children.length; i++) kids += bbSerialize(n.children[i]);
+    if (VOID[n.name]) return '[' + n.name + '][/' + n.name + ']';
+    var open = '[' + n.name;
+    if (n.arg != null) open += '=' + n.arg;
+    if (n.attrs) open += ' ' + n.attrs;
+    open += ']';
+    return open + kids + '[/' + n.name + ']';
+  }
+
+  function mdNode(n) {
+    if (n.t === 'text') return n.v.replace(/([\\`*_{}\[\]()#+\-.!|])/g, '\\$1');
+    var kids = mdChildren(n.children);
+    switch (n.name) {
+      case 'b': return '**' + kids + '**';
+      case 'i': return '_' + kids + '_';
+      case 'strike': return '~~' + kids + '~~';
+      case 'url': {
+        var href = safeUrl(n.arg != null ? n.arg : rawInner(n));
+        if (!href) return kids || '';
+        var label = kids || href;
+        return label === href ? ('<' + href + '>') : ('[' + label + '](' + href + ')');
+      }
+      case 'code': return '`' + rawInner(n).replace(/`/g, '\\`') + '`';
+      case '*':
+      case 'td':
+      case 'th':
+      case 'tr': return kids;
+      case 'u':
+      case 'spoiler':
+      case 'noparse':
+      default: return bbSerialize(n);
+    }
+  }
+
+  function mdChildren(children) {
+    var s = '';
+    for (var i = 0; i < children.length; i++) s += mdNode(children[i]);
+    return s;
+  }
+
+  function mdBlocks(root) {
+    var out = '', pending = '';
+    function flush() { if (pending) { out += pending.trim() + '\n\n'; pending = ''; } }
+    for (var i = 0; i < root.children.length; i++) {
+      var ch = root.children[i];
+      if (ch.t === 'text') {
+        var lines = ch.v.split('\n');
+        for (var li = 0; li < lines.length; li++) {
+          if (li === 0) pending += lines[li];
+          else if (lines[li] === '') flush();
+          else { flush(); pending = lines[li]; }
+        }
+      } else if (BLOCK_TAGS[ch.name]) { flush(); out += mdBlock(ch); }
+      else pending += mdNode(ch);
+    }
+    flush();
+    return out.replace(/\n{3,}/g, '\n\n').trim();
+  }
+
+  function mdBlock(n) {
+    switch (n.name) {
+      case 'h1':
+      case 'h2':
+      case 'h3': {
+        var lvl = parseInt(n.name.charAt(1), 10);
+        return '#'.repeat(lvl) + ' ' + mdChildren(n.children).replace(/^#{1,6}\s*/, '').trim() + '\n\n';
+      }
+      case 'hr': return '---\n\n';
+      case 'code': return '```\n' + rawInner(n).replace(/^\n/, '').replace(/\n$/, '') + '\n```\n\n';
+      case 'quote': {
+        var qlines = mdBlocks(n).split('\n'), out = '';
+        for (var i = 0; i < qlines.length; i++) out += '> ' + qlines[i] + '\n';
+        return out + '\n';
+      }
+      case 'list':
+      case 'olist': return mdList(n, 0);
+      case 'table': return mdTable(n) + '\n\n';
+      default: return bbSerialize(n) + '\n\n';
+    }
+  }
+
+  function mdList(n, depth) {
+    var ordered = n.name === 'olist', indent = '  '.repeat(depth);
+    var items = [], cur = null;
+    for (var i = 0; i < n.children.length; i++) {
+      var ch = n.children[i];
+      if (ch.t === 'text') { if (!ch.v.trim()) continue; if (cur) cur.push(ch); else items.push([ch]); }
+      else if (ch.name === '*') { cur = [ch]; items.push(cur); }
+      else if (ch.name === 'list' || ch.name === 'olist') { if (cur) cur.push(ch); else items.push([ch]); }
+      else if (cur) cur.push(ch);
+    }
+    var out = '';
+    for (var j = 0; j < items.length; j++) {
+      var first = '', sub = '';
+      for (var k = 0; k < items[j].length; k++) {
+        var ik = items[j][k];
+        if (ik.t === 'el' && (ik.name === 'list' || ik.name === 'olist')) sub += mdList(ik, depth + 1);
+        else first += mdNode(ik);
+      }
+      var label = ordered ? ((j + 1) + '.') : '-';
+      var contentLines = first.split('\n');
+      for (var l = 0; l < contentLines.length; l++) {
+        out += indent + label + ' ' + contentLines[l] + '\n';
+        label = '  ';
+      }
+      if (sub) out += sub;
+    }
+    return out;
+  }
+
+  function mdTable(n) {
+    var rows = [], cur = [];
+    for (var i = 0; i < n.children.length; i++) {
+      var ch = n.children[i];
+      if (ch.t === 'el' && ch.name === 'tr') {
+        if (cur.length) rows.push(cur); cur = [];
+        for (var j = 0; j < ch.children.length; j++) {
+          var cc = ch.children[j];
+          if (cc.t === 'el' && (cc.name === 'td' || cc.name === 'th')) cur.push({ isTh: cc.name === 'th', text: mdChildren(cc.children) });
+        }
+        if (cur.length) rows.push(cur); cur = [];
+      }
+    }
+    if (cur.length) rows.push(cur);
+    if (!rows.length) return '';
+    var hasTh = rows.some(function (r) { return r.some(function (c) { return c.isTh; }); });
+    if (!hasTh) { for (var k = 0; k < rows[0].length; k++) rows[0][k].isTh = true; }
+    var colCount = Math.max.apply(null, rows.map(function (r) { return r.length; }));
+    rows.forEach(function (r) { while (r.length < colCount) r.push({ isTh: false, text: '' }); });
+    var hRow = rows[0].map(function (c) { return c.text || ' '; });
+    var sep = rows[0].map(function () { return '---'; });
+    var bodyRows = rows.slice(1).map(function (r) { return r.map(function (c) { return c.text; }); });
+    var ep = function (s) { return String(s).replace(/\|/g, '\\|').replace(/\n/g, '<br>'); };
+    var out = '| ' + hRow.map(ep).join(' | ') + ' |\n| ' + sep.join(' | ') + ' |\n';
+    for (var bi = 0; bi < bodyRows.length; bi++) out += '| ' + bodyRows[bi].map(ep).join(' | ') + ' |\n';
+    return out;
+  }
+
+  // ========== 游戏名 / 商店链接 提取 ==========
+
+  function withGameHeader(text, isMd) {
+    var m = location.pathname.match(/\/app\/(\d+)/);
+    var url = m ? 'https://store.steampowered.com/app/' + m[1] + '/' : '';
+    var el = document.querySelector('.apphub_AppName');
+    var name = el ? el.textContent.trim() : document.title.replace(/ on Steam$/, '');
+
+    var prefix = '';
+    if (name) prefix += (isMd ? '# ' : '') + name + '\n';
+    if (url) prefix += url + '\n\n';
+    return prefix + text;
+  }
+
+  function bbToMarkdown(src) {
+    if (!src || !src.trim()) return '';
+    return withGameHeader(mdBlocks(parseBB(src)), true);
+  }
+
+  function bbToPlainText(src) {
+    if (!src) return '';
+    var body = String(src).replace(/\[\/?[a-zA-Z0-9*]+[^\]]*\]/g, '').replace(/\n{3,}/g, '\n\n').trim();
+    return withGameHeader(body, false);
+  }
+
+  // ---------- Steam 商店页评测按钮 ----------
+
+  function copyToClipboard(text) {
+    return new Promise(function (resolve) {
+      var done = function (ok) { resolve(ok); };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(function () { done(true); }, function () { tryFallback(text, done); });
+      } else tryFallback(text, done);
+    });
+  }
+
+  function tryFallback(text, cb) {
+    try {
+      var ta = document.createElement('textarea');
+      ta.value = text; ta.style.position = 'fixed'; ta.style.left = '-9999px'; ta.style.opacity = '0';
+      document.body.appendChild(ta); ta.select(); ta.setSelectionRange(0, text.length);
+      var ok = document.execCommand('copy');
+      document.body.removeChild(ta);
+      cb(ok);
+    } catch (e) { cb(false); }
+  }
+
+  function injectReviewButtons() {
+    if (location.hostname !== 'store.steampowered.com') return;
+
+    var ta = document.querySelector('#game_recommendation');
+    var editing = ta && ta.offsetParent !== null;
+    var oldBtns = document.querySelectorAll('[data-sre-review-btn]');
+    for (var i = 0; i < oldBtns.length; i++) {
+      oldBtns[i].parentNode.removeChild(oldBtns[i]);
+    }
+    if (editing) return;
+
+    var ctn = document.querySelector('.review_posted_ctn');
+    if (!ctn) return;
+    var src = ta ? ta.value : '';
+    if (!src || !src.trim()) return;
+
+    var rightCtn = ctn.querySelector('.review_controls_right');
+    var refBtn = rightCtn ? rightCtn.querySelector('a.btnv6_lightblue_blue') : null;
+    if (!refBtn || !rightCtn) return;
+
+    function makeBtn(label, onClick) {
+      var a = document.createElement('a');
+      a.className = refBtn.className;
+      a.href = 'javascript:void(0)';
+      a.setAttribute('data-sre-review-btn', '1');
+      var sp = document.createElement('span'); sp.textContent = label; a.appendChild(sp);
+      a.addEventListener('click', function (e) { e.preventDefault(); onClick(); });
+      return a;
+    }
+
+    var b1 = makeBtn(L('复制为 Markdown', 'Copy as Markdown'), function () {
+      var md = bbToMarkdown(ta.value);
+      copyToClipboard(md).then(function (ok) {
+        if (ok) alert(L('已复制为 Markdown', 'Copied as Markdown'));
+        else alert(L('复制失败', 'Copy failed'));
+      });
+    });
+
+    var b2 = makeBtn(L('复制为纯文本', 'Copy as Plain Text'), function () {
+      var plain = bbToPlainText(ta.value);
+      copyToClipboard(plain).then(function (ok) {
+        if (ok) alert(L('已复制为纯文本', 'Copied as plain text'));
+        else alert(L('复制失败', 'Copy failed'));
+      });
+    });
+
+    rightCtn.insertBefore(b2, rightCtn.firstElementChild);
+    rightCtn.insertBefore(b1, b2.nextSibling);
   }
 
   function safeUrl(u) {
@@ -94,6 +335,7 @@
     }
     for (var i = 0; i < tokens.length; i++) {
       var tk = tokens[i];
+      if (ALIAS[tk.name]) tk.name = ALIAS[tk.name];
       if (tk.t === 'text') { top().children.push({ t: 'text', v: tk.v }); continue; }
       if (RAW[top().name]) {
         if (tk.close && tk.name === top().name) stack.pop();
@@ -128,6 +370,23 @@
 
   var BLOCK_TAGS = { h1: 1, h2: 1, h3: 1, quote: 1, code: 1, list: 1, olist: 1, table: 1, hr: 1 };
   var INLINE_TAGS = { SPAN: 1, B: 1, I: 1, A: 1, U: 1, S: 1, STRONG: 1, EM: 1, DEL: 1 };
+
+  // ---------- 代码块 HTML 复用 ----------
+
+  function codeLinesHtml(txt) {
+    var lines = txt.split('\n'), html = '';
+    for (var i = 0; i < lines.length; i++) {
+      html += '<div class="sre-line">' + (esc(lines[i]) || '<br>') + '</div>';
+    }
+    return html;
+  }
+
+  function makeCodeBox(txt) {
+    var box = document.createElement('div');
+    box.className = 'bb_code';
+    box.innerHTML = codeLinesHtml(txt);
+    return box;
+  }
 
   function renderLive(src) {
     var root = parseBB(src);
@@ -171,6 +430,7 @@
       return s;
     }
     function inline(n) {
+      if (n.name === 'list' || n.name === 'olist') return renderListNode(n);
       var kids = inlineKids(n);
       switch (n.name) {
         case 'b': return '<b>' + kids + '</b>';
@@ -188,9 +448,6 @@
         case 'tr': return '<tr>' + kids + '</tr>';
         case 'th': return '<th class="bb_table_th">' + (kids || '<br>') + '</th>';
         case 'td': return '<td class="bb_table_td">' + (kids || '<br>') + '</td>';
-        case 'list':
-        case 'olist':
-          return renderListNode(n);
         default: return kids;
       }
     }
@@ -231,10 +488,8 @@
             (n.arg ? '<div class="bb_quote_author">' + esc(L('引用自 ' + n.arg + '：', 'Originally posted by ' + n.arg + ':')) + '</div>' : '') +
             blockKids(n) + '</blockquote>';
         case 'code': {
-          var cl = esc(rawInner(n).replace(/^\n/, '').replace(/\n$/, '')).split('\n');
-          var cs = '';
-          for (var cli = 0; cli < cl.length; cli++) cs += '<div class="sre-line">' + (cl[cli] || '<br>') + '</div>';
-          return '<div class="bb_code">' + cs + '</div>';
+          var codeTxt = rawInner(n).replace(/^\n/, '').replace(/\n$/, '');
+          return '<div class="bb_code">' + codeLinesHtml(codeTxt) + '</div>';
         }
         case 'list':
         case 'olist':
@@ -407,7 +662,7 @@
   }
 
   var CHROME_CSS = [
-    '.sre-col{width:100%;flex:0 1 auto;min-width:0;}',
+    '.sre-col{box-sizing:border-box;}',
     '.sre-wrap{margin-top:6px;}',
     '.sre-bar{display:flex;align-items:center;flex-wrap:nowrap;gap:2px;overflow-x:auto;}',
     '.sre-bar a{cursor:pointer;}',
@@ -533,15 +788,6 @@
       return f;
     }
 
-    var SVG_OPEN = '<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">';
-    var ICON_SPOILER = SVG_OPEN + '<path d="M1.5 8S3.8 4.2 8 4.2s6.5 3.8 6.5 3.8-2.3 3.8-6.5 3.8S1.5 8 1.5 8z"/><circle cx="8" cy="8" r="1.6"/><line x1="3" y1="13" x2="13" y2="3"/></svg>';
-    var ICON_HR = SVG_OPEN + '<line x1="2.5" y1="8" x2="13.5" y2="8"/></svg>';
-    var ICON_UL = SVG_OPEN + '<circle cx="3.5" cy="4" r="1.1" fill="currentColor" stroke="none"/><circle cx="3.5" cy="8" r="1.1" fill="currentColor" stroke="none"/><circle cx="3.5" cy="12" r="1.1" fill="currentColor" stroke="none"/><line x1="6.5" y1="4" x2="13.5" y2="4"/><line x1="6.5" y1="8" x2="13.5" y2="8"/><line x1="6.5" y1="12" x2="13.5" y2="12"/></svg>';
-    var ICON_OL = SVG_OPEN + '<text x="1.2" y="5.4" font-size="5.6" font-weight="600" fill="currentColor" stroke="none" font-family="Helvetica,Arial,sans-serif">1</text><text x="1.2" y="9.4" font-size="5.6" font-weight="600" fill="currentColor" stroke="none" font-family="Helvetica,Arial,sans-serif">2</text><text x="1.2" y="13.4" font-size="5.6" font-weight="600" fill="currentColor" stroke="none" font-family="Helvetica,Arial,sans-serif">3</text><line x1="6.5" y1="4" x2="13.5" y2="4"/><line x1="6.5" y1="8" x2="13.5" y2="8"/><line x1="6.5" y1="12" x2="13.5" y2="12"/></svg>';
-    var ICON_QUOTE = SVG_OPEN + '<rect x="2.5" y="2.5" width="11" height="11" rx="1.5"/><line x1="5.6" y1="5.6" x2="5.6" y2="10.4"/><line x1="8" y1="6.2" x2="11.4" y2="6.2"/><line x1="8" y1="9.8" x2="11.4" y2="9.8"/></svg>';
-    var ICON_TABLE = SVG_OPEN + '<rect x="2.5" y="3.5" width="11" height="9" rx="1"/><line x1="2.5" y1="7" x2="13.5" y2="7"/><line x1="7" y1="7" x2="7" y2="12.5"/><line x1="10.5" y1="7" x2="10.5" y2="12.5"/></svg>';
-    var ICON_LINK = SVG_OPEN + '<path d="M6.7 8.7 a3.3 3.3 0 0 0 5 .4 l2-2 a3.3 3.3 0 0 0-4.7-4.7 L7.8 4"/><path d="M9.3 7.3 a3.3 3.3 0 0 0-5-.4 l-2 2 a3.3 3.3 0 0 0 4.7 4.7 L8.2 12"/></svg>';
-
     var tabs = document.createElement('div');
     tabs.className = 'sre-tabs';
     function tab(label, title, mode) {
@@ -592,6 +838,7 @@
     live.spellcheck = false;
     var cs = getComputedStyle(ta);
     var taH = ta.offsetHeight || 160;
+
     live.style.cssText = 'width:100%;' +
       'box-sizing:border-box;' +
       'background-color:' + cs.backgroundColor + ';' +
@@ -602,6 +849,7 @@
       'font-size:' + cs.fontSize + ';' +
       'line-height:' + cs.lineHeight + ';' +
       'padding:' + cs.padding + ';' +
+      'margin:0;' +
       'box-shadow:' + cs.boxShadow + ';' +
       'min-height:' + taH + 'px;' +
       'height:' + taH + 'px;';
@@ -609,15 +857,24 @@
     this.reloadLive();
 
     wrap.appendChild(bar);
+
+    // 保留 Steam 原生输入框的实际宽度
+    var originalWidth = ta.offsetWidth || 600;
+
     var col = document.createElement('div');
     col.className = 'sre-col';
+    col.style.width = originalWidth + 'px';
+    col.style.maxWidth = '100%';
+    col.style.boxSizing = 'border-box';
+
     ta.parentElement.insertBefore(col, ta);
     col.appendChild(live);
-    live.style.display = '';
     col.appendChild(ta);
+
     ta.style.width = '100%';
     ta.style.boxSizing = 'border-box';
     ta.style.display = 'none';
+
     col.appendChild(wrap);
 
     live.addEventListener('compositionstart', function () { self.composing = true; });
@@ -1188,32 +1445,46 @@
     if (li && noZw(li.textContent) === '' && this.exitListItem(li)) return true;
 
     var sbx = this.caretStyledBox();
-    if (sbx && styledKind(sbx.box) === 'code' && noZw(sbx.box.textContent) === '') {
-      var codeEl = sbx.box;
-      var par = codeEl.parentNode;
-      var prev = codeEl.previousElementSibling;
-      var next = codeEl.nextElementSibling;
-      par.removeChild(codeEl);
-      this.repairEmptyBlocks();
-      var target = null;
-      if (prev && prev.parentNode === par) {
-        var pls = prev.querySelectorAll('.sre-line');
-        target = pls.length ? pls[pls.length - 1] : prev;
-        if (target.nodeType === 1 && noZw(target.textContent) === '' && !target.querySelector('br')) target.innerHTML = '<br>';
-        this.setCaret(target, true);
-      } else if (next && next.parentNode === par) {
-        var nls = next.querySelectorAll('.sre-line');
-        target = nls.length ? nls[0] : next;
-        if (target.nodeType === 1 && noZw(target.textContent) === '' && !target.querySelector('br')) target.innerHTML = '<br>';
-        this.setCaret(target, false);
-      } else {
-        target = par.querySelector('.sre-line');
-        if (!target) { target = emptyLine(); par.appendChild(target); }
-        if (noZw(target.textContent) === '' && !target.querySelector('br')) target.innerHTML = '<br>';
-        this.setCaret(target, false);
+    if (sbx && styledKind(sbx.box) === 'code') {
+      var codeLines = sbx.box.querySelectorAll('.sre-line');
+      if (codeLines.length <= 1 && noZw(sbx.box.textContent) === '') {
+        var codeEl = sbx.box;
+        var codePar = codeEl.parentNode;
+        var prevEl = codeEl.previousElementSibling;
+        var nextEl = codeEl.nextElementSibling;
+        while (prevEl && /bb_quote_author/.test(prevEl.className || '')) prevEl = prevEl.previousElementSibling;
+        codePar.removeChild(codeEl);
+        this.repairEmptyBlocks();
+        var cTarget = null, cAtEnd = true;
+        if (prevEl && prevEl.parentNode === codePar) {
+          var cPl = prevEl.querySelectorAll('.sre-line');
+          if (cPl.length) {
+            cTarget = cPl[cPl.length - 1];
+          } else if (prevEl.tagName === 'UL' || prevEl.tagName === 'OL') {
+            var cPli = prevEl.querySelectorAll('li');
+            if (cPli.length) cTarget = cPli[cPli.length - 1];
+          } else if (isLine(prevEl)) {
+            cTarget = prevEl;
+          }
+        }
+        if (!cTarget && nextEl && nextEl.parentNode === codePar) {
+          var cNl = nextEl.querySelectorAll('.sre-line');
+          if (cNl.length) { cTarget = cNl[0]; cAtEnd = false; }
+          else if (isLine(nextEl)) { cTarget = nextEl; cAtEnd = false; }
+        }
+        if (!cTarget) {
+          var cAny = codePar.querySelectorAll('.sre-line');
+          if (cAny.length) cTarget = cAny[0];
+          else { cTarget = emptyLine(); codePar.appendChild(cTarget); }
+          cAtEnd = false;
+        }
+        if (cTarget.nodeType === 1 && noZw(cTarget.textContent) === '' && !cTarget.querySelector('br')) {
+          cTarget.innerHTML = '<br>';
+        }
+        this.setCaret(cTarget, cAtEnd);
+        this.afterCommand();
+        return true;
       }
-      this.afterCommand();
-      return true;
     }
 
     var inner = this.caretInnerBox(r);
@@ -1271,6 +1542,14 @@
   };
 
   var INLINE_SEL = { b: 'b,strong', i: 'i,em', u: 'u,.bb_underline', strike: 's,strike,del,.bb_strike', spoiler: '.bb_spoiler' };
+  var SVG_OPEN = '<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">';
+  var ICON_SPOILER = SVG_OPEN + '<path d="M1.5 8S3.8 4.2 8 4.2s6.5 3.8 6.5 3.8-2.3 3.8-6.5 3.8S1.5 8 1.5 8z"/><circle cx="8" cy="8" r="1.6"/><line x1="3" y1="13" x2="13" y2="3"/></svg>';
+  var ICON_HR = SVG_OPEN + '<line x1="2.5" y1="8" x2="13.5" y2="8"/></svg>';
+  var ICON_UL = SVG_OPEN + '<circle cx="3.5" cy="4" r="1.1" fill="currentColor" stroke="none"/><circle cx="3.5" cy="8" r="1.1" fill="currentColor" stroke="none"/><circle cx="3.5" cy="12" r="1.1" fill="currentColor" stroke="none"/><line x1="6.5" y1="4" x2="13.5" y2="4"/><line x1="6.5" y1="8" x2="13.5" y2="8"/><line x1="6.5" y1="12" x2="13.5" y2="12"/></svg>';
+  var ICON_OL = SVG_OPEN + '<text x="1.2" y="5.4" font-size="5.6" font-weight="600" fill="currentColor" stroke="none" font-family="Helvetica,Arial,sans-serif">1</text><text x="1.2" y="9.4" font-size="5.6" font-weight="600" fill="currentColor" stroke="none" font-family="Helvetica,Arial,sans-serif">2</text><text x="1.2" y="13.4" font-size="5.6" font-weight="600" fill="currentColor" stroke="none" font-family="Helvetica,Arial,sans-serif">3</text><line x1="6.5" y1="4" x2="13.5" y2="4"/><line x1="6.5" y1="8" x2="13.5" y2="8"/><line x1="6.5" y1="12" x2="13.5" y2="12"/></svg>';
+  var ICON_QUOTE = SVG_OPEN + '<rect x="2.5" y="2.5" width="11" height="11" rx="1.5"/><line x1="5.6" y1="5.6" x2="5.6" y2="10.4"/><line x1="8" y1="6.2" x2="11.4" y2="6.2"/><line x1="8" y1="9.8" x2="11.4" y2="9.8"/></svg>';
+  var ICON_TABLE = SVG_OPEN + '<rect x="2.5" y="3.5" width="11" height="9" rx="1"/><line x1="2.5" y1="7" x2="13.5" y2="7"/><line x1="7" y1="7" x2="7" y2="12.5"/><line x1="10.5" y1="7" x2="10.5" y2="12.5"/></svg>';
+  var ICON_LINK = SVG_OPEN + '<path d="M6.7 8.7 a3.3 3.3 0 0 0 5 .4 l2-2 a3.3 3.3 0 0 0-4.7-4.7 L7.8 4"/><path d="M9.3 7.3 a3.3 3.3 0 0 0-5-.4 l-2 2 a3.3 3.3 0 0 0 4.7 4.7 L8.2 12"/></svg>';
 
   var MD_INLINE = [
     ['b', /\*\*([^*\n]+)\*\* $/],
@@ -1566,7 +1845,7 @@
     var lines = [];
     for (var i = 0; i < bq.children.length; i++) {
       var k = bq.children[i];
-      if (k.nodeType === 1 && /sre-line/.test(k.className || '') && (!r || r.intersectsNode(k))) lines.push(k);
+      if (/sre-line/.test(k.className || '') && (!r || r.intersectsNode(k))) lines.push(k);
     }
     return lines.length ? { bq: bq, lines: lines } : null;
   };
@@ -1586,11 +1865,7 @@
     var q = this.quoteTarget();
     if (q) {
       var qt = q.lines.map(function (b) { return noZw(b.innerText || '').replace(/\n$/, ''); }).join('\n');
-      var qc = document.createElement('div');
-      qc.className = 'bb_code';
-      var qcls = qt.split('\n'), qchs = '';
-      for (var qi = 0; qi < qcls.length; qi++) qchs += '<div class="sre-line">' + (esc(qcls[qi]) || '<br>') + '</div>';
-      qc.innerHTML = qchs;
+      var qc = makeCodeBox(qt);
       q.bq.insertBefore(qc, q.lines[0]);
       for (var qj = 0; qj < q.lines.length; qj++) q.lines[qj].parentNode.removeChild(q.lines[qj]);
       if (!this.caretIntoLastLine(qc)) this.setCaret(qc, true);
@@ -1602,12 +1877,7 @@
     var blocks = this.selectedBlocks();
     if (!blocks.length) return;
     var txt = blocks.map(function (b) { return b.innerText.replace(/\n$/, ''); }).join('\n');
-    var code = document.createElement('div');
-    code.className = 'bb_code';
-    var cls = txt.split('\n');
-    var chs = '';
-    for (var cli = 0; cli < cls.length; cli++) chs += '<div class="sre-line">' + (esc(cls[cli]) || '<br>') + '</div>';
-    code.innerHTML = chs;
+    var code = makeCodeBox(txt);
     blocks[0].parentNode.insertBefore(code, blocks[0]);
     for (var i = 0; i < blocks.length; i++) blocks[i].parentNode.removeChild(blocks[i]);
     if (!this.caretIntoLastLine(code)) this.setCaret(code, true);
@@ -1617,6 +1887,7 @@
   Enhancer.prototype.liveList = function (ordered) {
     if (this.caretCell()) return;
     var cbx = this.caretStyledBox();
+    if (cbx && styledKind(cbx.box) === 'code') return;
     var cb = cbx && styledKind(cbx.box) === 'list' ? cbx.box : null;
     if (cb) {
       var want = ordered ? 'OL' : 'UL';
@@ -1624,8 +1895,9 @@
         var crL = this.liveRange();
         var scL = crL && crL.startContainer, soL = crL ? crL.startOffset : 0;
         var movedL = this.unwrapList(cb);
-        if (scL && this.restoreCaret(scL, soL)) {}
-        else if (movedL.length) this.setCaret(movedL[0], false);
+        if (!(scL && this.restoreCaret(scL, soL)) && movedL.length) {
+          this.setCaret(movedL[0], false);
+        }
         this.afterCommand();
         return;
       }
@@ -1818,7 +2090,7 @@
     for (var q = orig; q && q !== this.live; q = q.parentNode) {
       if (q.nodeType === 1 && (q.tagName === 'UL' || q.tagName === 'OL')) { cb = q; break; }
     }
-    if (cb && cb.contains(orig)) {
+    if (cb) {
       var kids = cb.children;
       if (!kids.length) return null;
       var idx = (orig === cb) ? lr.startOffset : -1;
@@ -2227,35 +2499,38 @@
     var le = v.indexOf('\n', p);
     if (le < 0) le = v.length;
     var before = v.slice(ls, p);
-    var rest = v.slice(p, le);
     var md = mdInline(before);
     if (md) {
       this.replaceRange(ls + md.index, p, md.text, ls + md.index + md.text.length);
       return;
     }
-    var hm = /^(#{1,3}) $/.exec(before);
+    var hm = /^(#{1,3})\s*(.*)$/.exec(before);
     if (hm) {
       var ht = 'h' + hm[1].length;
-      var ho = '[' + ht + ']';
-      this.replaceRange(ls, le, ho + rest + '[/' + ht + ']', ls + ho.length + rest.length);
+      this.replaceRange(ls, le, '[' + ht + ']' + (hm[2] || '') + '[/' + ht + ']',
+        ls + ht.length + 2 + (hm[2] || '').length);
       return;
     }
-    if (before === '> ') {
-      this.replaceRange(ls, le, '[quote]' + rest + '[/quote]', ls + 7 + rest.length);
+    if (/^---+$/.test(before) && p === le) {
+      this.replaceRange(ls, le, '[hr][/hr]\n', ls + 10);
       return;
     }
-    if (before === '- ' || before === '1. ') {
-      var lt = before === '- ' ? 'list' : 'olist';
+    var qm = /^>\s*(.*)$/.exec(before);
+    if (qm) {
+      this.replaceRange(ls, le, '[quote]' + (qm[1] || '') + '[/quote]', ls + 7 + (qm[1] || '').length);
+      return;
+    }
+    var lm = /^(\s*)([-*+]|\d+\.)\s*(.*)$/.exec(before);
+    if (lm) {
+      var lt = lm[2].indexOf('.') >= 0 ? 'olist' : 'list';
       var lo = '[' + lt + ']\n[*]';
-      this.replaceRange(ls, le, lo + rest + '\n[/' + lt + ']', ls + lo.length + rest.length);
+      this.replaceRange(ls, le, lo + (lm[3] || '') + '\n[/' + lt + ']', ls + lo.length + (lm[3] || '').length);
       return;
-    }
-    if (before === '---' && p === le) {
-      this.replaceRange(ls, le, '[hr][/hr]\n', ls + 11);
     }
   };
 
   var SELECTORS = ['#game_recommendation', '#ReviewEditTextArea'];
+  var SELECTOR_STR = SELECTORS.join(',');
 
   function attach(ta) {
     if (ta.__sre || !ta.parentElement) return;
@@ -2263,7 +2538,7 @@
   }
 
   function scan() {
-    var list = document.querySelectorAll(SELECTORS.join(','));
+    var list = document.querySelectorAll(SELECTOR_STR);
     for (var i = 0; i < list.length; i++) attach(list[i]);
   }
 
@@ -2271,15 +2546,29 @@
     injectCss(CHROME_CSS, 'sre-chrome-css');
     if (!pageHasBBCss()) injectCss(BB_FALLBACK_CSS, 'sre-bb-css');
     scan();
-    var sel = SELECTORS.join(',');
+    injectReviewButtons();
+    var retry = 0, retryTimer = setInterval(function () {
+      retry++;
+      injectReviewButtons();
+      if (retry >= 6) clearInterval(retryTimer);
+    }, 350);
+
+    if (typeof window !== 'undefined') window.__sre = { bbToMarkdown: bbToMarkdown, bbToPlainText: bbToPlainText };
+
     var mo = new MutationObserver(function (records) {
+      var changed = false;
       for (var i = 0; i < records.length; i++) {
         var added = records[i].addedNodes;
         for (var j = 0; j < added.length; j++) {
           var nd = added[j];
-          if (nd.nodeType === 1 && (nd.matches(sel) || nd.querySelector(sel))) { scan(); return; }
+          if (nd.nodeType !== 1) continue;
+          if (nd.matches(SELECTOR_STR) || nd.querySelector(SELECTOR_STR)) { scan(); changed = true; }
+          if (nd.matches('.review_posted_ctn, .review_controls_right, #game_recommendation') || nd.querySelector('.review_posted_ctn, #game_recommendation')) {
+            changed = true;
+          }
         }
       }
+      if (changed) injectReviewButtons();
     });
     mo.observe(document.body, { childList: true, subtree: true });
   }
