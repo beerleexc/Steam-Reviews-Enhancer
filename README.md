@@ -14,11 +14,9 @@
 <a href="https://github.com/beerleexc/Steam-Reviews-Enhancer/blob/main/README.md"><img src="https://img.shields.io/badge/Android-IOS-deeppink.svg"></a>
 </div>
 
-<div align="center">
-  
-**简体中文 | [English](./README.EN.md)**
-
-</div>
+<center>
+  <p><strong>简体中文 | <a href="./README.EN.md">English</a></strong></p>
+</center>
 
 # ✨ 项目简介
 
