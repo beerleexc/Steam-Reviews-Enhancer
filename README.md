@@ -15,7 +15,7 @@
 <a href="https://github.com/beerleexc/Steam-Reviews-Enhancer/blob/main/README.md"><img src="https://img.shields.io/badge/Android-IOS-deeppink.svg"></a>
 
 
-
+**简体中文 | [English](./README.EN.md)**
 </div>
 
 
@@ -29,14 +29,19 @@ Steam Reviews Enhancer是一个运行在 Steam 评测页面的用户脚本（Use
   
 ## 脚本预览
 ![脚本预览](assets/CleanShot-10.33.38.png)
+
 ## 语法格式
 ![语法格式](assets/CleanShot-18.42.08.png)
+
 ## 评测导出
 ![评测导出](assets/CleanShot-04.30.16.png)
+
 ## 编辑框预览
 ![编辑框预览](assets/CleanShot-01.30.04.png)
+
 ## 超链接添加
 ![超链接添加](assets/CleanShot-18.57.01.png)
+
 ## 自定义表格
 ![自定义表格](assets/CleanShot-18.48.56.png)
 </div>
