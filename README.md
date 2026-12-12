@@ -59,10 +59,10 @@ Steam Reviews Enhancer是一个运行在 Steam 评测页面的用户脚本（Use
 <a id="相关推荐"></a>
 # 🪁 相关推荐
 
-## beerlee：Steam-Reviews-Enhancer
+## beerlee：Steam-Wishlist-Enhancer
 作者: [beerlee](https://github.com/beerleexc)
 - [GreasyFork](https://greasyfork.org/zh-CN/scripts/605431)
-- [GitHub](https://github.com/beerleexc/Steam-Reviews-Enhancer)
+- [GitHub](https://github.com/beerleexc/Steam-Wsihlist-Enhancer)
 
 ## beerlee：Steam-Registerkey-Enhancer
 作者: [beerlee](https://github.com/beerleexc)
