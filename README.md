@@ -14,9 +14,11 @@
 <a href="https://github.com/beerleexc/Steam-Reviews-Enhancer/blob/main/README.md"><img src="https://img.shields.io/badge/Android-IOS-deeppink.svg"></a>
 </div>
 
-<center>
-  <p><strong>简体中文 | <a href="./README.EN.md">English</a></strong></p>
-</center>
+<div align="center">
+  
+**简体中文 | [English](./README.EN.md)**
+
+</div> 
 
 # ✨ 项目简介
 
@@ -25,24 +27,23 @@ Steam Reviews Enhancer是一个运行在 Steam 评测页面的用户脚本（Use
 # 📸 效果展示
 
 <div align="center">
-  
-## 脚本预览
-![脚本预览](assets/CleanShot-10.33.38.png)
+  <h2>脚本预览</h2>
+  <p><img src="https://raw.githubusercontent.com/beerleexc/Steam-Reviews-Enhancer/main/assets/CleanShot-10.33.38.png" alt="脚本预览" /></p>
 
-## 语法格式
-![语法格式](assets/CleanShot-18.42.08.png)
+  <h2>语法格式</h2>
+  <p><img src="https://raw.githubusercontent.com/beerleexc/Steam-Reviews-Enhancer/main/assets/CleanShot-18.42.08.png" alt="语法格式" /></p>
 
-## 评测导出
-![评测导出](assets/CleanShot-04.30.16.png)
+  <h2>评测导出</h2>
+  <p><img src="https://raw.githubusercontent.com/beerleexc/Steam-Reviews-Enhancer/main/assets/CleanShot-04.30.16.png" alt="评测导出" /></p>
 
-## 编辑框预览
-![编辑框预览](assets/CleanShot-01.30.04.png)
+  <h2>编辑框预览</h2>
+  <p><img src="https://raw.githubusercontent.com/beerleexc/Steam-Reviews-Enhancer/main/assets/CleanShot-01.30.04.png" alt="编辑框预览" /></p>
 
-## 超链接添加
-![超链接添加](assets/CleanShot-18.57.01.png)
+  <h2>超链接添加</h2>
+  <p><img src="https://raw.githubusercontent.com/beerleexc/Steam-Reviews-Enhancer/main/assets/CleanShot-18.57.01.png" alt="超链接添加" /></p>
 
-## 自定义表格
-![自定义表格](assets/CleanShot-18.48.56.png)
+  <h2>自定义表格</h2>
+  <p><img src="https://raw.githubusercontent.com/beerleexc/Steam-Reviews-Enhancer/main/assets/CleanShot-18.48.56.png" alt="自定义表格" /></p>
 </div>
 
 # 🐛 问题反馈
