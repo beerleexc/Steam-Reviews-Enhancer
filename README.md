@@ -7,7 +7,7 @@
 </div>
 
 <div align="center">
-
+  <h1>
 <a href="https://github.com/beerleexc"><img src="https://img.shields.io/badge/Author-beerleexc-blue.svg"></a>
 <a href="https://github.com/beerleexc/Steam-Reviews-Enhancer/releases"><img src="https://img.shields.io/github/v/release/beerleexc/Steam-Reviews-Enhancer?color=green"></a>
 <a href="https://github.com/beerleexc/Steam-Reviews-Enhancer/blob/main/LICENSE"><img src="https://img.shields.io/badge/license-MIT-orange.svg"></a>
@@ -16,6 +16,7 @@
 
 
 **简体中文 | [English](./README.EN.md)**
+  </h1>
 </div>
 
 
