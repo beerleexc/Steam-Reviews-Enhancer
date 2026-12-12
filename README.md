@@ -19,7 +19,7 @@
 
 # ✨ 项目简介
 
-Steam Reviews Enhancer是一个运行在 Steam 评测页面的用户脚本（UserScript）。它在 Steam 原生评测输入框下方增加一个即时预览区和编辑工具栏，让用户在撰写 Steam 评测时能够“边写边看效果”，并在源码模式与预览模式之间双向同步。
+Steam Reviews Enhancer是一个运行在 Steam 评测页面的用户脚本（UserScript）。它在 Steam 原生评测输入框下方增加一个即时预览区和编辑工具栏，让用户在撰写 Steam 评测时能够实现所见即所得的效果。
 
 # 📸 效果展示
 ## 脚本预览
