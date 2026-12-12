@@ -9,11 +9,10 @@
 <div align="center">
 
 <a href="https://github.com/beerleexc"><img src="https://img.shields.io/badge/Author-beerleexc-blue.svg"></a>
-<a href="https://github.com/beerleexc/Steam-Wishlist-Enhancer/releases"><img src="https://img.shields.io/github/v/release/beerleexc/Steam-Wishlist-Enhancer?color=green"></a>
-<a href="https://github.com/beerleexc/Steam-Wishlist-Enhancer/blob/main/LICENSE"><img src="https://img.shields.io/badge/license-MIT-orange.svg"></a>
-<a href="https://github.com/beerleexc/Steam-Wishlist-Enhancer/blob/main/README.EN.md"><img src="https://img.shields.io/badge/document-English-red.svg"></a>
-<a href="https://github.com/beerleexc/Steam-Wishlist-Enhancer/blob/main/README.md"><img src="https://img.shields.io/badge/Windows-MacOS-navy.svg"></a>
-<a href="https://github.com/beerleexc/Steam-Wishlist-Enhancer/blob/main/README.md"><img src="https://img.shields.io/badge/Android-IOS-deeppink.svg"></a>
+<a href="https://github.com/beerleexc/Steam-Reviews-Enhancer/releases"><img src="https://img.shields.io/github/v/release/beerleexc/Steam-Reviews-Enhancer?color=green"></a>
+<a href="https://github.com/beerleexc/Steam-Reviews-Enhancer/blob/main/LICENSE"><img src="https://img.shields.io/badge/license-MIT-orange.svg"></a>
+<a href="https://github.com/beerleexc/Steam-Reviews-Enhancer/blob/main/README.md"><img src="https://img.shields.io/badge/Windows-MacOS-navy.svg"></a>
+<a href="https://github.com/beerleexc/Steam-Reviews-Enhancer/blob/main/README.md"><img src="https://img.shields.io/badge/Android-IOS-deeppink.svg"></a>
 
 **简体中文 | [English](./README.EN.md)**
 </div>
@@ -60,10 +59,10 @@ Steam Reviews Enhancer是一个运行在 Steam 评测页面的用户脚本（Use
 <a id="相关推荐"></a>
 # 🪁 相关推荐
 
-## beerlee：Steam-Wishlist-Enhancer
+## beerlee：Steam-Reviews-Enhancer
 作者: [beerlee](https://github.com/beerleexc)
 - [GreasyFork](https://greasyfork.org/zh-CN/scripts/605431)
-- [GitHub](https://github.com/beerleexc/Steam-Wishlist-Enhancer)
+- [GitHub](https://github.com/beerleexc/Steam-Reviews-Enhancer)
 
 ## beerlee：Steam-Registerkey-Enhancer
 作者: [beerlee](https://github.com/beerleexc)
@@ -82,8 +81,8 @@ Steam Reviews Enhancer是一个运行在 Steam 评测页面的用户脚本（Use
 **喜欢的话就点个⭐Star 吧(°∀°)ﾉ**
 **或者也可以考虑捐助支持一下哦(｀・ω・´)**
 <p align="center">
-<img src="https://raw.githubusercontent.com/beerleexc/Steam-Wishlist-Enhancer/main/assets/WeChat.JPG" width="48%">
-<img src="https://raw.githubusercontent.com/beerleexc/Steam-Wishlist-Enhancer/main/assets/AliPay.PNG" width="48%">
+<img src="https://raw.githubusercontent.com/beerleexc/Steam-Reviews-Enhancer/main/assets/WeChat.JPG" width="48%">
+<img src="https://raw.githubusercontent.com/beerleexc/Steam-Reviews-Enhancer/main/assets/AliPay.PNG" width="48%">
 </p>
 
 作者：**beerlee**  
