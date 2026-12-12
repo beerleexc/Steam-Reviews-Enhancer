@@ -2,16 +2,16 @@
   <h1>
     <img src="assets/icon.svg" width="32" height="32" 
          />
-    Steam Reviews Enhancer
+    Steam Text Editing Enhancer
   </h1>
 </div>
 
 <div align="center">
 <a href="https://github.com/beerleexc"><img src="https://img.shields.io/badge/Author-beerleexc-blue.svg"></a>
-<a href="https://github.com/beerleexc/Steam-Reviews-Enhancer/releases"><img src="https://img.shields.io/github/v/release/beerleexc/Steam-Reviews-Enhancer?color=green"></a>
-<a href="https://github.com/beerleexc/Steam-Reviews-Enhancer/blob/main/LICENSE"><img src="https://img.shields.io/badge/license-MIT-orange.svg"></a>
-<a href="https://github.com/beerleexc/Steam-Reviews-Enhancer/blob/main/README.md"><img src="https://img.shields.io/badge/Windows-MacOS-navy.svg"></a>
-<a href="https://github.com/beerleexc/Steam-Reviews-Enhancer/blob/main/README.md"><img src="https://img.shields.io/badge/Android-IOS-deeppink.svg"></a>
+<a href="https://github.com/beerleexc/Steam-Text-Editing-Enhancer/releases"><img src="https://img.shields.io/github/v/release/beerleexc/Steam-Text-Editing-Enhancer?color=green"></a>
+<a href="https://github.com/beerleexc/Steam-Text-Editing-Enhancer/blob/main/LICENSE"><img src="https://img.shields.io/badge/license-MIT-orange.svg"></a>
+<a href="https://github.com/beerleexc/Steam-Text-Editing-Enhancer/blob/main/README.md"><img src="https://img.shields.io/badge/Windows-MacOS-navy.svg"></a>
+<a href="https://github.com/beerleexc/Steam-Text-Editing-Enhancer/blob/main/README.md"><img src="https://img.shields.io/badge/Android-IOS-deeppink.svg"></a>
 </div>
 
 <div align="center">
@@ -28,26 +28,26 @@ Steam Reviews Enhancer是一个运行在 Steam 评测页面的用户脚本。它
 
 <div align="center">
   <h2>脚本预览</h2>
-  <p><img src="https://raw.githubusercontent.com/beerleexc/Steam-Reviews-Enhancer/main/assets/CleanShot-10.33.38.png" alt="脚本预览" /></p>
+  <p><img src="https://raw.githubusercontent.com/beerleexc/Steam-Text-Editing-Enhancer/main/assets/CleanShot-10.33.38.png" alt="脚本预览" /></p>
 
   <h2>语法格式</h2>
-  <p><img src="https://raw.githubusercontent.com/beerleexc/Steam-Reviews-Enhancer/main/assets/CleanShot-18.42.08.png" alt="语法格式" /></p>
+  <p><img src="https://raw.githubusercontent.com/beerleexc/Steam-Text-Editing-Enhancer/main/assets/CleanShot-18.42.08.png" alt="语法格式" /></p>
 
   <h2>评测导出</h2>
-  <p><img src="https://raw.githubusercontent.com/beerleexc/Steam-Reviews-Enhancer/main/assets/CleanShot-04.30.16.png" alt="评测导出" /></p>
+  <p><img src="https://raw.githubusercontent.com/beerleexc/Steam-Text-Editing-Enhancer/main/assets/CleanShot-04.30.16.png" alt="评测导出" /></p>
 
   <h2>编辑框预览</h2>
-  <p><img src="https://raw.githubusercontent.com/beerleexc/Steam-Reviews-Enhancer/main/assets/CleanShot-01.30.04.png" alt="编辑框预览" /></p>
+  <p><img src="https://raw.githubusercontent.com/beerleexc/Steam-Text-Editing-Enhancer/main/assets/CleanShot-01.30.04.png" alt="编辑框预览" /></p>
 
   <h2>超链接添加</h2>
-  <p><img src="https://raw.githubusercontent.com/beerleexc/Steam-Reviews-Enhancer/main/assets/CleanShot-18.57.01.png" alt="超链接添加" /></p>
+  <p><img src="https://raw.githubusercontent.com/beerleexc/Steam-Text-Editing-Enhancer/main/assets/CleanShot-18.57.01.png" alt="超链接添加" /></p>
 
   <h2>自定义表格</h2>
-  <p><img src="https://raw.githubusercontent.com/beerleexc/Steam-Reviews-Enhancer/main/assets/CleanShot-18.48.56.png" alt="自定义表格" /></p>
+  <p><img src="https://raw.githubusercontent.com/beerleexc/Steam-Text-Editing-Enhancer/main/assets/CleanShot-18.48.56.png" alt="自定义表格" /></p>
 </div>
 
 # 🐛 问题反馈
-如有 Bug、功能建议，欢迎提交 [**Issues**](https://github.com/beerleexc/Steam-Reviews-Enhancer/issues)
+如有 Bug、功能建议，欢迎提交 [**Issues**](https://github.com/beerleexc/Steam-Text-Editing-Enhancer/issues)
 
 # 📥 安装与使用
 
@@ -58,8 +58,8 @@ Steam Reviews Enhancer是一个运行在 Steam 评测页面的用户脚本。它
 > * **Steam客户端**：推荐使用 [脚本猫](https://scriptcat.org/zh-CN) &  [Steamcommunity 302](https://www.dogfight360.com/blog/18682/)
 
 ## 安装地址
-> * [Github](https://github.com/beerleexc/Steam-Reviews-Enhancer/releases)
-> * [GreasyFork](https://greasyfork.org/zh-CN/scripts/610433-steam-reviews-enhancer)
+> * [Github](https://github.com/beerleexc/Steam-Text-Editing-Enhancer/releases)
+> * [GreasyFork](https://greasyfork.org/zh-CN/scripts/610433-Steam-Text-Editing-Enhancer)
 > * [脚本猫](https://scriptcat.org/zh-CN/script-show-page/9153)
 ---
 
