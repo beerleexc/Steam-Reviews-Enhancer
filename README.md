@@ -12,11 +12,13 @@
 <a href="https://github.com/beerleexc/Steam-Reviews-Enhancer/blob/main/LICENSE"><img src="https://img.shields.io/badge/license-MIT-orange.svg"></a>
 <a href="https://github.com/beerleexc/Steam-Reviews-Enhancer/blob/main/README.md"><img src="https://img.shields.io/badge/Windows-MacOS-navy.svg"></a>
 <a href="https://github.com/beerleexc/Steam-Reviews-Enhancer/blob/main/README.md"><img src="https://img.shields.io/badge/Android-IOS-deeppink.svg"></a>
-
-
-
 </div>
 
+<div align="center">
+  
+**简体中文 | [English](./README.EN.md)**
+
+</div>
 
 # ✨ 项目简介
 
