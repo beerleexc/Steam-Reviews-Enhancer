@@ -2,7 +2,7 @@
   <h1>
     <img src="assets/icon.svg" width="32" height="32" 
          />
-    Steam Review Enhancer
+    Steam Reviews Enhancer
   </h1>
 </div>
 
